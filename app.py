@@ -2,6 +2,7 @@
 import streamlit as st
 import pymupdf
 import pytesseract
+import shutil
 from PIL import Image
 from dotenv import load_dotenv
 from google import genai
@@ -12,7 +13,6 @@ import re
 import json
 import time
 import hashlib
-
 
 # =========================================================
 # 1. APPLICATION CONFIGURATION
@@ -52,9 +52,21 @@ MODEL_NAME = "gemini-3.5-flash-lite"
 # 3. TESSERACT OCR CONFIGURATION
 # =========================================================
 
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+tesseract_path = shutil.which("tesseract")
+
+if tesseract_path:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_path
+elif os.name == "nt":
+    windows_tesseract_path = (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    )
+
+    if os.path.exists(windows_tesseract_path):
+        pytesseract.pytesseract.tesseract_cmd = windows_tesseract_path
+    else:
+        raise FileNotFoundError("Tesseract OCR is not installed.")
+else:
+    raise FileNotFoundError("Tesseract OCR is not installed.")
 
 
 # =========================================================
