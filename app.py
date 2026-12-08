@@ -128,31 +128,30 @@ def extract_pdf_text(file_bytes):
         )
 
         # OCR for scanned or image-based pages
-        if len(page_text.strip()) < 150:
+        
+    if len(page_text.strip()) < 150:
 
-            pix = page.get_pixmap(
-                matrix=pymupdf.Matrix(2, 2)
+        pix = page.get_pixmap(
+            matrix=pymupdf.Matrix(1.5, 1.5),
+            alpha=False
+        )
+
+        image = Image.open(
+            io.BytesIO(pix.tobytes("png"))
+        )
+
+        try:
+            page_text = pytesseract.image_to_string(
+                image,
+                lang="eng",
+                timeout=90
             )
 
-            image = Image.open(
-                io.BytesIO(pix.tobytes("png"))
+        except Exception as error:
+            st.warning(
+                f"OCR failed on page {page_number}: {error}"
             )
-
-            try:
-
-                page_text = pytesseract.image_to_string(
-                    image,
-                    lang="eng",
-                    timeout=30
-                )
-
-            except Exception as error:
-
-                st.warning(
-                    f"OCR failed on page {page_number}: {error}"
-                )
-
-                page_text = ""
+            page_text = ""
 
         pages.append({
             "page": page_number,
